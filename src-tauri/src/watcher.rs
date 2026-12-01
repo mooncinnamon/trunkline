@@ -131,8 +131,16 @@ mod tests {
             c.fetch_add(1, Ordering::SeqCst);
         })
         .unwrap();
-        // FSEvents needs a moment before it starts delivering.
-        tokio::time::sleep(Duration::from_millis(300)).await;
+        // FSEvents needs a moment before it starts delivering, and on a slow
+        // machine (CI) it may still report the temp dir's own creation
+        // afterwards. Wait until it has been quiet for a while, then count
+        // only the burst below.
+        let mut seen = usize::MAX;
+        while calls.load(Ordering::SeqCst) != seen {
+            seen = calls.load(Ordering::SeqCst);
+            tokio::time::sleep(Duration::from_millis(700)).await;
+        }
+        calls.store(0, Ordering::SeqCst);
 
         let start = Instant::now();
         for i in 0..20 {
