@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Subversion
+        run: brew install subversion
+      - run: npm ci
+      - name: Rust tests (Docker server tests stay ignored)
+        run: cargo test --workspace
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Generated bindings are up to date
+        run: git diff --exit-code src/lib/bindings.ts
+      - run: npx tsc --noEmit
+      - run: npm run test:ui

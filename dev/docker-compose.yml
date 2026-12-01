@@ -1,0 +1,17 @@
+# Local services for development. Start with: docker compose -f dev/docker-compose.yml up -d
+services:
+  svn:
+    build: ./svn-server
+    container_name: svn-client-dev-svn
+    ports:
+      # Loopback only. For https use 127.0.0.1, not `localhost`: svn's https
+      # client tries IPv6 ::1 first without falling back, and Rancher Desktop
+      # does not forward IPv6 loopback.
+      - "127.0.0.1:3690:3690" # svn://localhost/demo
+      - "127.0.0.1:8443:443" # https://127.0.0.1:8443/svn/demo
+    volumes:
+      - svn-data:/srv/svn
+    restart: unless-stopped
+
+volumes:
+  svn-data:

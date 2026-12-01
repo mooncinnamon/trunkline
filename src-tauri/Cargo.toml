@@ -1,0 +1,33 @@
+[package]
+name = "trunkline"
+description = "Trunkline, a desktop Subversion client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "trunkline_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+svn-core = { path = "../crates/svn-core", features = ["specta"] }
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+serde.workspace = true
+serde_json = "1"
+specta = { version = "=2.0.0-rc.28", features = ["derive"] }
+tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
+specta-typescript = "0.0.15"
+tauri-plugin-dialog = "2"
+tokio = { workspace = true, features = ["sync", "macros", "time", "rt"] }
+notify = "9.0.0"
+trash = "5.4.0"
+
+[dev-dependencies]
+tempfile = "3.27.0"

@@ -1,0 +1,23 @@
+[package]
+name = "svn-core"
+description = "Subversion CLI wrapper used by the Trunkline app (no Tauri dependency)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+md-5 = "0.11.0"
+quick-xml = "0.42.0"
+serde.workspace = true
+specta = { version = "=2.0.0-rc.28", features = ["derive"], optional = true }
+tempfile = "3"
+thiserror.workspace = true
+tokio.workspace = true
+unicode-normalization = "0.1.26"
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+
+[features]
+specta = ["dep:specta"]
