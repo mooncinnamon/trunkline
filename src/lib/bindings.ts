@@ -25,6 +25,11 @@ export const commands = {
 	 */
 	getLaunchPath: (options?: InvokeOptions) => __TAURI_INVOKE<string | null>("get_launch_path", undefined, options),
 	/**
+	 *  Whether any svn command is running, so restarting the app (to finish an
+	 *  update) would interrupt it.
+	 */
+	isSvnBusy: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("is_svn_busy", undefined, options),
+	/**
 	 *  Opens the working copy containing `path`, registers it and puts it at the
 	 *  top of the repository list. Returns the info whose `root` the other
 	 *  commands take.

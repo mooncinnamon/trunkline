@@ -41,5 +41,13 @@
       "minimumSystemVersion": "13.0",
       "signingIdentity": "-"
     }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE2RTEzREUzNDFEOEEzMEEKUldRS285aEI0ejNoRmw5ZVRpQ3lvR1hPVVNFQUdjT2hudGF4eno2SU91MU1NUG4rVkxVRmo5N3AK",
+      "endpoints": [
+        "https://github.com/mooncinnamon/trunkline/releases/latest/download/latest.json"
+      ]
+    }
   }
 }

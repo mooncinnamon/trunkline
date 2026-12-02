@@ -7,9 +7,11 @@ export type Prefs = {
   diffMode: "unified" | "split";
   /** Merge tool id from `listMergeTools`, or "" for the first one found. */
   mergeTool: string;
+  /** Check for a new Trunkline version after launch and once a day. */
+  checkUpdates: boolean;
 };
 
-const DEFAULTS: Prefs = { theme: "system", diffMode: "unified", mergeTool: "" };
+const DEFAULTS: Prefs = { theme: "system", diffMode: "unified", mergeTool: "", checkUpdates: true };
 const KEY = "prefs";
 const listeners = new Set<() => void>();
 let current: Prefs = load();

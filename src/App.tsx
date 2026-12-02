@@ -10,6 +10,7 @@ import { REPOSITORIES_KEY } from "./features/repositories/useRepositories";
 import { CheckoutDialog } from "./features/checkout/CheckoutDialog";
 import { WorkingCopyView } from "./features/working-copy/WorkingCopyView";
 import { SettingsDialog } from "./features/settings/SettingsDialog";
+import { UpdateBanner } from "./features/updates/UpdateBanner";
 import { useMenuCommand } from "./lib/menu";
 import "./App.css";
 
@@ -91,6 +92,11 @@ function Main() {
           설정
         </button>
       </header>
+
+      {/* Always present so the grid rows stay put; empty unless there is an update. */}
+      <div className="update-slot">
+        <UpdateBanner />
+      </div>
 
       {current ? (
         // key: reset selection/checkboxes when switching working copies.

@@ -25,6 +25,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
 
     let app_menu = SubmenuBuilder::new(app, "Trunkline")
         .about_with_text("Trunkline 정보", None)
+        .item(&item("check-updates", "업데이트 확인…", None)?)
         .separator()
         .item(&item("settings", "설정…", Some("CmdOrCtrl+,"))?)
         .separator()

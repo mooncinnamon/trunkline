@@ -27,6 +27,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::repositories::list_repositories,
             commands::repositories::remove_repository,
             commands::working_copy::get_launch_path,
+            commands::working_copy::is_svn_busy,
             commands::working_copy::open_working_copy,
             commands::working_copy::get_working_copy_info,
             commands::working_copy::get_status,
@@ -79,6 +80,8 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(state::WcRegistry::default())
         .manage(state::SessionLogins::default())
         .manage(state::Operations::default())

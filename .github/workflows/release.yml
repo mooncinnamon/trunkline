@@ -23,10 +23,23 @@ jobs:
         with:
           targets: aarch64-apple-darwin,x86_64-apple-darwin
       - uses: Swatinem/rust-cache@v2
+      - name: Tag matches the app version
+        if: github.ref_type == 'tag'
+        run: |
+          app="v$(node -p "require('./src-tauri/tauri.conf.json').version")"
+          if [ "$app" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} but tauri.conf.json says $app. Bump the version first."
+            exit 1
+          fi
       - run: npm ci
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Signs the update bundle; the app checks it against the pubkey in
+          # tauri.conf.json. Losing this key means installed copies can no
+          # longer update.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           # Developer ID signing and notarization: add these repository
           # secrets once you have an Apple Developer account.
           # APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
@@ -44,4 +57,6 @@ jobs:
             서명되지 않은 앱이라 처음 열 때 macOS가 막습니다. 시스템 설정 → 개인정보 보호 및 보안에서 "그래도 열기"를 누르거나
             `xattr -dr com.apple.quarantine /Applications/Trunkline.app` 을 실행하세요.
           releaseDraft: true
-          args: --target universal-apple-darwin
+          # Update bundles (.app.tar.gz + .sig) and latest.json only here, so
+          # local builds need no signing key.
+          args: --target universal-apple-darwin --config '{"bundle":{"createUpdaterArtifacts":true}}'

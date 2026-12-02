@@ -28,6 +28,11 @@ impl WcRegistry {
             .ok_or_else(|| AppError::NotOpened { root: root.to_owned() })
     }
 
+    /// Whether an svn command is running on any open working copy.
+    pub fn any_busy(&self) -> bool {
+        self.0.lock().expect("registry poisoned").values().any(|w| w.wc.is_busy())
+    }
+
     /// Registers `wc`, keeping an existing instance for the same root so all
     /// callers share one per-working-copy lock.
     pub fn insert(&self, root: String, wc: OpenWc) -> Arc<OpenWc> {
@@ -77,6 +82,11 @@ impl Operations {
         let notify = Arc::new(Notify::new());
         self.0.lock().expect("operations poisoned").insert(id.to_owned(), notify.clone());
         OperationGuard { ops: self, id: id.to_owned(), notify }
+    }
+
+    /// Whether a cancellable operation (checkout, update, merge…) is running.
+    pub fn any_running(&self) -> bool {
+        !self.0.lock().expect("operations poisoned").is_empty()
     }
 
     pub fn cancel(&self, id: &str) -> bool {

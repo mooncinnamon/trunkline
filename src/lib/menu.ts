@@ -4,6 +4,7 @@ import { events } from "./bindings";
 /** Menu item ids sent by the backend (src-tauri/src/menu.rs). */
 export type MenuId =
   | "settings"
+  | "check-updates"
   | "checkout"
   | "open"
   | "repositories"

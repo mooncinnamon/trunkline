@@ -22,6 +22,9 @@ trunk / branches / tags 구조의 Subversion 저장소를 SourceTree처럼 다�
      xattr -dr com.apple.quarantine /Applications/Trunkline.app
      ```
 
+### 업데이트
+v0.1.1부터는 새 버전이 나오면 앱 위쪽에 알림이 뜨고, **설치 → 다시 시작**으로 업데이트됩니다. 앱 메뉴 **업데이트 확인…**으로 직접 확인할 수도 있고, 설정에서 자동 확인을 끌 수 있습니다. v0.1.0을 쓰고 있다면 한 번만 Releases에서 새 버전을 직접 받아 설치하세요.
+
 특정 워킹카피로 바로 열기:
 ```bash
 open -a Trunkline --args <워킹카피 경로>
@@ -81,6 +84,13 @@ python3 dev/svn-server/make-big-repo.py 10000 \
 docker restart svn-client-dev-svn
 echo -n dev | svn checkout --username dev --password-from-stdin svn://localhost/big/trunk ~/svn-big
 ```
+
+### 릴리스
+1. `package.json`, `Cargo.toml`, `src-tauri/tauri.conf.json`의 `version`을 올리고 커밋합니다.
+2. 같은 버전의 태그(`v0.1.1` 등)를 push하면 `.github/workflows/release.yml`이 universal `.dmg`, 업데이트 번들(`.app.tar.gz` + `.sig`), `latest.json`을 초안 릴리스로 올립니다. 태그와 앱 버전이 다르면 빌드가 멈춥니다.
+3. 초안을 확인하고 게시하면, 설치된 앱들이 `releases/latest/download/latest.json`을 보고 업데이트합니다.
+
+업데이트 번들은 Tauri 서명 키로 서명합니다. 개인 키는 저장소 Secrets(`TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`)에만 두고, 공개 키는 `tauri.conf.json`의 `plugins.updater.pubkey`에 있습니다. 개인 키를 잃어버리면 이미 설치된 앱은 더 이상 자동 업데이트를 받을 수 없으니 따로 백업해 두세요.
 
 ### 구조
 - `crates/svn-core` — svn CLI 래퍼 (Tauri 의존성 없음, `cargo test`로 단독 검증)

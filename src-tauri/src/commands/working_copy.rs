@@ -6,7 +6,7 @@ use tauri::State;
 use crate::bookmarks::{BookmarkStore, RepositoryBookmark};
 use crate::error::AppError;
 use crate::settings::SettingsStore;
-use crate::state::{OpenWc, SessionLogins, WcRegistry};
+use crate::state::{OpenWc, Operations, SessionLogins, WcRegistry};
 
 /// Folder given on the command line (`open -a "Trunkline" --args <path>`),
 /// which the window opens instead of the start screen.
@@ -14,6 +14,14 @@ use crate::state::{OpenWc, SessionLogins, WcRegistry};
 #[specta::specta]
 pub fn get_launch_path() -> Option<String> {
     std::env::args().nth(1).filter(|a| !a.starts_with('-'))
+}
+
+/// Whether any svn command is running, so restarting the app (to finish an
+/// update) would interrupt it.
+#[tauri::command]
+#[specta::specta]
+pub fn is_svn_busy(registry: State<'_, WcRegistry>, operations: State<'_, Operations>) -> bool {
+    registry.any_busy() || operations.any_running()
 }
 
 /// Opens the working copy containing `path`, registers it and puts it at the

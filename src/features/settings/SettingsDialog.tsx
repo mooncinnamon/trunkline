@@ -7,7 +7,8 @@ import { describeError, unwrap } from "../../lib/ipc";
 import { setPref, usePrefs, type Prefs } from "../../lib/prefs";
 
 /**
- * Settings: theme, default diff view, merge tool and the svn executable.
+ * Settings: theme, default diff view, merge tool, update checks and the
+ * svn executable.
  * Opens even when svn is missing, so a working one can be chosen.
  */
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
@@ -80,6 +81,12 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         ) : (
           <span className="hint">찾은 머지 툴이 없습니다 (VS Code, Xcode의 FileMerge 지원)</span>
         )}
+
+        <span>업데이트</span>
+        <label>
+          <input type="checkbox" checked={prefs.checkUpdates} onChange={(e) => setPref("checkUpdates", e.target.checked)} /> 새 버전이 나오면
+          알려 주기 (앱 메뉴 → 업데이트 확인…으로 언제든 직접 확인할 수 있습니다)
+        </label>
 
         <label htmlFor="svn-path">svn 경로</label>
         <div className="input-row">
