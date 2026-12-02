@@ -31,3 +31,7 @@ dist-ssr
 /.bkit/
 /CLAUDE.md
 /docs/
+
+# Mobile icons that `tauri icon` also generates (macOS-only app)
+/src-tauri/icons/android/
+/src-tauri/icons/ios/
