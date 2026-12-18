@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { DiffLine, FileDiff } from "../../lib/bindings";
 import { setPref, usePrefs } from "../../lib/prefs";
+import { elide, intraLineMarks, type LineMark, type Segment } from "./intraLine";
 import { pairLines } from "./sideBySide";
 
 const KIND_PREFIX = { context: " ", added: "+", removed: "-", noNewline: "" } as const;
@@ -55,6 +56,7 @@ export function DiffView({ diff, emptyMessage, actions }: Props) {
 }
 
 function UnifiedHunk({ lines }: { lines: DiffLine[] }) {
+  const marks = useMemo(() => intraLineMarks(lines), [lines]);
   return lines.map((line, i) =>
     line.kind === "noNewline" ? (
       <div key={i} className="line no-newline">
@@ -68,7 +70,7 @@ function UnifiedHunk({ lines }: { lines: DiffLine[] }) {
         <span className="ln">{line.newLine ?? ""}</span>
         <span className="text">
           {KIND_PREFIX[line.kind]}
-          {line.text}
+          <LineText text={line.text} mark={marks.get(line)} />
         </span>
       </div>
     ),
@@ -77,7 +79,9 @@ function UnifiedHunk({ lines }: { lines: DiffLine[] }) {
 
 /** Four columns: old number, old text, new number, new text. */
 function SplitHunk({ lines }: { lines: DiffLine[] }) {
-  return pairLines(lines).map((row, i) =>
+  const rows = useMemo(() => pairLines(lines), [lines]);
+  const marks = useMemo(() => intraLineMarks(lines), [lines]);
+  return rows.map((row, i) =>
     row.kind === "note" ? (
       <div key={i} className="split-row note">
         <span className="text">{row.text}</span>
@@ -85,10 +89,55 @@ function SplitHunk({ lines }: { lines: DiffLine[] }) {
     ) : (
       <div key={i} className="split-row">
         <span className={`ln ${row.left?.kind ?? "empty"}`}>{row.left?.oldLine ?? ""}</span>
-        <span className={`text ${row.left?.kind ?? "empty"}`}>{row.left?.text ?? ""}</span>
+        <span className={`text ${row.left?.kind ?? "empty"}`}>
+          {row.left && <LineText text={row.left.text} mark={marks.get(row.left)} />}
+        </span>
         <span className={`ln ${row.right?.kind ?? "empty"}`}>{row.right?.newLine ?? ""}</span>
-        <span className={`text ${row.right?.kind ?? "empty"}`}>{row.right?.text ?? ""}</span>
+        <span className={`text ${row.right?.kind ?? "empty"}`}>
+          {row.right && <LineText text={row.right.text} mark={marks.get(row.right)} />}
+        </span>
       </div>
     ),
+  );
+}
+
+/**
+ * A line's text with the changed words marked. A long line shows only its
+ * start and the text around each change until it is opened.
+ */
+function LineText({ text, mark }: { text: string; mark?: LineMark }) {
+  const [open, setOpen] = useState(false);
+  const parts = useMemo(() => {
+    const segments: Segment[] = mark?.segments ?? [{ text, changed: false }];
+    return open ? segments.map((s) => ({ kind: "text" as const, ...s })) : elide(segments);
+  }, [open, mark, text]);
+  if (!mark && parts.length === 1) return text;
+  return (
+    <>
+      {parts.map((p, i) =>
+        p.kind === "gap" ? (
+          <button
+            key={i}
+            type="button"
+            className={`gap${p.changed ? " changed" : ""}`}
+            onClick={() => setOpen(true)}
+            title="줄 전체 보기"
+          >
+            … {p.length.toLocaleString()}자 …
+          </button>
+        ) : p.changed ? (
+          <mark
+            key={i}
+            className={`seg${p.text && p.text.trim() === "" ? " ws" : ""}`}
+            title={p.text ? undefined : "다른 쪽에서 이 자리에 내용이 들어가거나 빠졌습니다"}
+          >
+            {p.text.replace(/\r/g, "␍")}
+          </mark>
+        ) : (
+          p.text
+        ),
+      )}
+      {mark?.eolOnly && <span className="eol-note">줄 끝 문자(EOL)만 다름</span>}
+    </>
   );
 }

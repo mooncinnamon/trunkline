@@ -18,6 +18,8 @@
   --removed-bg: #ffebe9;
   --hunk-bg: #eef3fa;
   --notice-bg: #e8f4ea;
+  --added-word-bg: #abf2bc;
+  --removed-word-bg: #ffc1bc;
 }
 
 /* data-theme is set from the theme preference (src/lib/prefs.ts). */
@@ -39,6 +41,8 @@
   --removed-bg: #45252a;
   --hunk-bg: #262c36;
   --notice-bg: #1f3326;
+  --added-word-bg: #2e6b3f;
+  --removed-word-bg: #7a3138;
 }
 
 * {
@@ -448,6 +452,44 @@ button.primary:disabled {
 .split-row .empty { background: var(--bg-side); }
 .split-row.note { display: block; }
 .split-row.note .text { color: var(--muted); font-style: italic; padding-left: 50px; }
+
+/* Words that differ from the paired line, and gaps for hidden parts of long lines. */
+.diff mark.seg { color: inherit; border-radius: 2px; }
+.diff .removed mark.seg { background: var(--removed-word-bg); }
+.diff .added mark.seg { background: var(--added-word-bg); }
+.diff mark.seg:empty {
+  display: inline-block;
+  width: 0;
+  height: 1.2em;
+  vertical-align: text-bottom;
+  border-left: 2px solid var(--tone-deleted);
+  background: none;
+}
+.diff .added mark.seg:empty { border-left-color: var(--tone-added); }
+.diff mark.seg.ws { outline: 1px dashed var(--muted); outline-offset: -1px; min-width: 0.5ch; display: inline-block; }
+.diff .gap {
+  font: inherit;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--bg-side);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0 4px;
+  margin: 0 2px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.diff .gap.changed { color: var(--text); border-style: dashed; }
+.diff .eol-note {
+  margin-left: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11px;
+  color: var(--muted);
+  font-style: italic;
+  user-select: none;
+  -webkit-user-select: none;
+}
 
 .statusbar {
   display: flex;
